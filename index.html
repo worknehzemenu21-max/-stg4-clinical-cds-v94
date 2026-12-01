@@ -3608,6 +3608,75 @@
 
     // Initial Render
     renderAllDiagnoses();
+        // ==========================================
+    // OWNER VERIFICATION & OFFICIAL UPDATE SYSTEM
+    // Author: Workneh Zemenu Addis
+    // ==========================================
+    const OFFICIAL_OWNER = "Workneh Zemenu Addis";
+    const CURRENT_BUILD_VERSION = "94";
+    const OFFICIAL_VERSION_URL = "https://raw.githubusercontent.com/worknehzemenu21-max/-stg4-clinical-cds-v94/main/version.json";
+    const OFFICIAL_APP_URL = "https://worknehzemenu21-max.github.io/-stg4-clinical-cds-v94/";
+
+    async function checkOfficialOwnerUpdate(showIfUpToDate = true) {
+      try {
+        const res = await fetch(OFFICIAL_VERSION_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("Network response was not ok");
+        const data = await res.json();
+
+        // ባለቤቱ አንተ መሆንህን ማረጋገጥ
+        if (data.owner !== OFFICIAL_OWNER) {
+          alert("⚠️ የባለቤትነት ማረጋገጫ አልተሳካም። ይህ ቅጂ ኦፊሴላዊ አይደለም።");
+          return;
+        }
+
+        const remoteVer = String(data.version || "").trim();
+        const currentVer = String(CURRENT_BUILD_VERSION).trim();
+
+        if (remoteVer && remoteVer !== currentVer) {
+          const goUpdate = confirm(
+            `🔔 አዲስ Update በባለቤቱ (${OFFICIAL_OWNER}) ተለቋል!\n` +
+            `አሁን ያለው ስሪት: v${currentVer}\n` +
+            `አዲስ ስሪት: v${remoteVer}\n` +
+            (data.release_note ? `ማስታወሻ: ${data.release_note}\n\n` : "\n") +
+            `አዲሱን ገጽ መክፈት ትፈልጋለህ?`
+          );
+          if (goUpdate) {
+            window.open(data.official_url || OFFICIAL_APP_URL, "_blank");
+          }
+        } else if (showIfUpToDate) {
+          alert(`✅ የቅርብ ጊዜ ኦፊሴላዊ ስሪት (v${currentVer}) ላይ ነህ።\nባለቤት: ${OFFICIAL_OWNER}`);
+        }
+      } catch (err) {
+        if (showIfUpToDate) {
+          alert("ℹ️ Update ለማረጋገጥ የኢንተርኔት ግንኙነት ያስፈልጋል፣ ወይም ገጹን በድጋሚ ጫን።");
+        }
+      }
+    }
+
+    // የባለቤትነት መረጃ እና Update ቁልፍ በራሱ በገጹ ግርጌ ላይ እንዲታይ ማድረግ
+    (function injectOwnerFooterAndUpdateBtn() {
+      const box = document.createElement("div");
+      box.id = "officialOwnerBox";
+      box.style.cssText = "margin:24px auto 16px;max-width:720px;padding:14px;border-radius:10px;background:#f4f6f9;border:1px solid #d8dee9;text-align:center;font-size:13px;color:#222;";
+      box.innerHTML = `
+        <div style="margin-bottom:8px;">
+          <strong>© 2026 ${OFFICIAL_OWNER}</strong> — All Rights Reserved | Official Build <strong>v${CURRENT_BUILD_VERSION}</strong>
+        </div>
+        <button id="ownerCheckUpdateBtn" type="button" style="padding:8px 14px;border:none;border-radius:6px;background:#0f52ba;color:#fff;font-weight:600;cursor:pointer;">
+          🔄 Check for Official Update
+        </button>
+      `;
+      document.body.appendChild(box);
+
+      document.getElementById("ownerCheckUpdateBtn").addEventListener("click", function () {
+        checkOfficialOwnerUpdate(true);
+      });
+
+      // ኢንተርኔት ሲኖር በጸጥታ Update መኖሩን ማረጋገጥ
+      if (navigator.onLine) {
+        checkOfficialOwnerUpdate(false);
+      }
+    })();
   </script>
 </body>
 </html>
