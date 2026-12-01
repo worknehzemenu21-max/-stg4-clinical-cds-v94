@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>STG 4th Ed. Complete Specific Diagnosis CDS</title>
+ <link rel="manifest" href="./manifest.json">
   <style>
     :root {
       --primary: #0f4c81;
@@ -3677,6 +3678,11 @@
         checkOfficialOwnerUpdate(false);
       }
     })();
+        if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
